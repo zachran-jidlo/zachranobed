@@ -128,6 +128,8 @@ service cloud.firestore {
 
     // The client always filters by donorId or recipientId, so these queries
     // still pass. Only the box counts and the checkup state are writable.
+    // The history subcollection has no rule on purpose. Only the
+    // entityPairsHistory function writes it, through the Admin SDK.
     match /entityPairs/{pairId} {
       allow read: if inMyPair();
       allow create, delete: if false;

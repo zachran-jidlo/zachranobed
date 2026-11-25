@@ -26,6 +26,7 @@ import {
   ReportPeriod,
 } from "./functions/createReportFunction";
 import { orderDeliveryService } from "./functions/orderDeliveryServiceFunction";
+import { trackChanges } from "./functions/trackChangesFunction";
 import {
   reportMailSendHandler,
   reportMailSweepHandler,
@@ -238,6 +239,16 @@ exports.reportMailSweepHandler = reportMailSweepHandler;
 exports.boxDeliveryCreated = boxDeliveryCreated;
 exports.orderDeliveryService = orderDeliveryService;
 exports.boxTransfer = boxTransfer;
+
+// Change history in entityPairs/{pairId}/history. The field names must match
+// the stored ones (EntityPairDto), a rename silently stops the tracking.
+exports.entityPairsHistory = trackChanges("entityPairs/{pairId}", [
+  "foodboxes",
+  "foodboxesCheckup",
+  "deliveryTimeWindows",
+  "pickupTimeWindows",
+  "confirmationTime",
+]);
 
 // Export scheduled functions
 exports.sendOrdersFunction = sendOrdersFunction;
