@@ -12,6 +12,7 @@ import 'package:zachranobed/features/notifications/data/firebase/notifications.d
 
 Future<void> mainBase() async {
   const webAppFlavor = String.fromEnvironment('WEB_APP_FLAVOR');
+  const webAppFlavor = String.fromEnvironment('WEB_APP_FLAVOR');
   const flavor = webAppFlavor != '' ? webAppFlavor : appFlavor;
   ProjectConfiguration.instance.set(
     ProjectConfigurationMapper.mapBuildConfiguration(flavor),
