@@ -1,19 +1,8 @@
 import {onDocumentUpdated} from "firebase-functions/v2/firestore";
 import {logger} from "firebase-functions/v2";
-import {z} from "zod";
 import {db} from "../config/firebase";
-import {DeliverySchema} from "../models";
+import {DeliveryFoodBoxSchema, DeliverySchema} from "../models";
 import {getEntityPairs, clearEntityCache} from "../services/entityService";
-
-/**
- * Schema for parsing individual food box items from the delivery's foodBoxes
- * array. The delivery stores these as z.array(z.any()), so we parse each
- * element explicitly.
- */
-const DeliveryFoodBoxSchema = z.object({
-  foodBoxId: z.string(),
-  count: z.number(),
-});
 
 /** States that mean the boxes physically changed hands. */
 const FINISHED_STATES = ["DELIVERED", "DONE"];

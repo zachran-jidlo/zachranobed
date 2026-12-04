@@ -17,6 +17,15 @@ export const DeliveryStateSchema = z.enum([
 
 export const DeliveryTypeSchema = z.enum(["FOOD_DELIVERY", "BOX_DELIVERY"]);
 
+/**
+ * A single item of the delivery's foodBoxes array. The delivery stores these
+ * as z.array(z.any()), so each item has to be parsed with this schema.
+ */
+export const DeliveryFoodBoxSchema = z.object({
+  foodBoxId: z.string(),
+  count: z.number(),
+});
+
 export const DeliveryTimeWindowSchema = z.object({
   /** Start timestamp */
   start: z.any() as z.ZodType<Timestamp>,
@@ -66,6 +75,7 @@ export const DeliverySchema = z.object({
 
 export type DeliveryState = z.infer<typeof DeliveryStateSchema>;
 export type DeliveryType = z.infer<typeof DeliveryTypeSchema>;
+export type DeliveryFoodBox = z.infer<typeof DeliveryFoodBoxSchema>;
 export type DeliveryTimeWindow = z.infer<typeof DeliveryTimeWindowSchema>;
 export type CarrierOrder = z.infer<typeof CarrierOrderSchema>;
 export type Delivery = z.infer<typeof DeliverySchema>;

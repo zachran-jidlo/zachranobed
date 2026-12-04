@@ -23,7 +23,7 @@ class EntityNotificationService {
   }
 
   /// Observes a list of [NotificationDto] objects for the given [entityId]. Takes only the notifications that
-  /// are not older than 7 days.
+  /// are not older than 14 days.
   ///
   /// This method returns a stream that emits a list of notifications. If [read]
   /// is provided, it filters the notifications based on the read status.
@@ -31,7 +31,7 @@ class EntityNotificationService {
     required String entityId,
     bool? read,
   }) {
-    final threshold = DateTime.now().subtract(const Duration(days: 7));
+    final threshold = DateTime.now().subtract(const Duration(days: 14));
     final collection = getCollection(entityId);
     Query<NotificationDto> query = collection
         .orderBy('timestamp', descending: true)
