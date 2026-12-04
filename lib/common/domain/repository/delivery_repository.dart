@@ -8,8 +8,8 @@ abstract class DeliveryRepository {
     required UserData user,
   });
 
-  /// Observes today's box returns for a given [user]. Emits an empty list when
-  /// there is none. More than one return can land on the same day.
+  /// Observes box returns for a given [user] that are due today or later. Emits
+  /// an empty list when there is none. More than one return can be open at once.
   Stream<List<Delivery>> observeCurrentBoxDeliveries({
     required UserData user,
   });

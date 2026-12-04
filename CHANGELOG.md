@@ -3,6 +3,8 @@
 This is a changelog for **ZachranObed** application.
 
 ## [2.4.0]
+### Fixed
+- **ZOB-456** Let canteens confirm a box return on the day the charity sends it.
 
 ## [2.3.0]
 ### Added

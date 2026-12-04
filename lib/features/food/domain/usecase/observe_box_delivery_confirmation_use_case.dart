@@ -3,7 +3,7 @@ import 'package:zachranobed/common/domain/repository/delivery_repository.dart';
 import 'package:zachranobed/features/food/domain/model/box_delivery_confirmation.dart';
 import 'package:zachranobed/features/food/domain/repository/food_box_repository.dart';
 
-/// A use case for observing a box return that the canteen can confirm today.
+/// A use case for observing the box returns that the canteen can confirm.
 class ObserveBoxDeliveryConfirmationUseCase {
   final DeliveryRepository _deliveryRepository;
   final FoodBoxRepository _foodBoxRepository;
@@ -16,8 +16,9 @@ class ObserveBoxDeliveryConfirmationUseCase {
   /// Returns a stream of the box returns [user] can confirm right now, or null
   /// when there is nothing to confirm.
   ///
-  /// Returns that land on the same day are merged into one confirmation, so the
-  /// canteen sees a single total and confirms all of them together.
+  /// All open returns are merged into one confirmation, even when they are due
+  /// on different days. The charity has already sent all of them, so the
+  /// canteen sees a single total and confirms them together.
   Stream<BoxDeliveryConfirmation?> invoke(UserData user) async* {
     // Prefetch types once so they are not fetched again on every stream event.
     // Types come back in display order, so iterating them keeps the summary in

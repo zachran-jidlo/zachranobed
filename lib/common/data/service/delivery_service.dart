@@ -66,22 +66,26 @@ class DeliveryService {
     });
   }
 
-  /// Observes today's box returns for the given [donorId] & [recipientId] pair.
+  /// Observes box returns for the given [donorId] & [recipientId] pair that are
+  /// due today or later.
   ///
-  /// Same day filter as [observeDelivery], but for the boxes travelling back
-  /// from the recipient to the donor. Emits an empty list on days without a box
-  /// return. Several returns can share one day, for example when the charity
-  /// orders one over the weekend and another on the same business day, so all
-  /// matches are returned instead of a single one.
+  /// The backend moves the delivery date of a box return to the next business
+  /// day. Matching only today would hide a return on the day the charity sends
+  /// it. So this includes upcoming returns too, and the caller filters them by
+  /// state. Emits an empty list when there is no such return. Several returns
+  /// can be open at once, so all matches are returned instead of a single one.
   Stream<Iterable<DeliveryDto>> observeBoxDeliveries({
     required String donorId,
     required String recipientId,
   }) {
-    return _observeTodaysDeliveries(
-      donorId: donorId,
-      recipientId: recipientId,
-      type: DeliveryTypeDto.boxDelivery,
-    );
+    final snapshots = _collection
+        .where('donorId', isEqualTo: donorId)
+        .where('recipientId', isEqualTo: recipientId)
+        .where('type', isEqualTo: DeliveryTypeDto.boxDelivery.toJson())
+        .where('deliveryDate', isGreaterThanOrEqualTo: DateTimeUtils.lastMidnight())
+        .snapshots();
+
+    return snapshots.map((snapshot) => snapshot.docs.map((doc) => doc.data()));
   }
 
   /// Observes today's deliveries of the given [type] for the [donorId] &
