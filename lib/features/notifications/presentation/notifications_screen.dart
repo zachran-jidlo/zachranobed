@@ -88,7 +88,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ],
         ...todayNotifications,
         if (showHeaders) ...[
-          SectionedListHeader(context.l10n.notificationsLast7DaysTitle),
+          SectionedListHeader(context.l10n.notificationsLast14DaysTitle),
         ],
         ...otherNotifications,
       ],

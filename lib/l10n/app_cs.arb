@@ -359,7 +359,7 @@
     "foodBoxesCheckupMismatchSubmitAction": "Nahlásit nesoulad",
 
     "notificationsTitle": "Notifikace",
-    "notificationsLast7DaysTitle": "Posledních 7 dní",
+    "notificationsLast14DaysTitle": "Posledních 14 dní",
     "notificationsEmptyTitle": "V tuto chvíli tu nejsou žádné notifikace.",
 
     "foodBoxesCheckupDialogCanteenTitle": "Nelze darovat",
