@@ -9,7 +9,7 @@ import 'package:zachranobed/common/presentation/widget/card/ui_food_box_return_t
 import 'package:zachranobed/features/food/domain/model/box_delivery_confirmation.dart';
 import 'package:zachranobed/features/food/domain/usecase/observe_box_delivery_confirmation_use_case.dart';
 
-/// Lets the canteen take today's box return into its stock right away, instead of
+/// Lets the canteen take a sent box return into its stock right away, instead of
 /// waiting for the carrier schedule to mark it as delivered.
 ///
 /// Renders nothing when there is no box return to confirm.
