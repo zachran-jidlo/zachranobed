@@ -2,6 +2,8 @@
 
 This is a changelog for **ZachranObed** application.
 
+## [2.4.0]
+
 ## [2.3.0]
 ### Added
 - **ZOB-429** Sign the user out when the session is rejected by the server.
