@@ -249,6 +249,33 @@ export async function updateDeliveryStateByDodoStatus(
 }
 
 /**
+ * Returns a delivery identifier that no other delivery uses yet. Starts with
+ * [baseIdentifier] and adds -2, -3 and so on when it is taken. The identifier
+ * is also the id of the carrier order, and the carrier webhook finds the
+ * delivery by it, so two deliveries must never share one.
+ * @param {string} baseIdentifier - The identifier without a suffix.
+ * @param {string} deliveryId - The delivery that gets the identifier. It is
+ *   ignored when it already holds one of the candidates.
+ * @return {Promise<string>} A free identifier.
+ */
+export async function getUniqueDeliveryIdentifier(
+  baseIdentifier: string,
+  deliveryId: string,
+): Promise<string> {
+  for (let attempt = 1; ; attempt++) {
+    const candidate = attempt === 1 ? baseIdentifier : `${baseIdentifier}-${attempt}`;
+    const snapshot = await db
+      .collection("deliveries")
+      .where("deliveryIdentifier", "==", candidate)
+      .get();
+    const takenByOther = snapshot.docs.some((doc) => doc.id !== deliveryId);
+    if (!takenByOther) {
+      return candidate;
+    }
+  }
+}
+
+/**
  * Initialize box delivery document with server-calculated fields not set by the mobile app.
  * Mirrors the fields written by the old checkOrdersFunction: identifier, date, time windows, carrier.
  * @param {DocumentReference} deliveryRef - The delivery document reference
