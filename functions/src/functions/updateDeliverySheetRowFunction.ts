@@ -1,11 +1,19 @@
 import { onDocumentUpdated } from "firebase-functions/v2/firestore";
 import { logger } from "firebase-functions/v2";
+import { DateTime } from "luxon";
 import { DocumentData, DocumentSnapshot } from "firebase-admin/firestore";
 import { getSheetsClient, readColumn, updateRow } from "../services/sheetsService";
 import { clearEntityCache, getEntities } from "../services/entityService";
-import { deliveriesSheetId, deliveriesSheetTab } from "../config/firebase";
+import { deliveriesSheetIds, deliveriesSheetTab } from "../config/firebase";
+import { TIMEZONE } from "../config/constants";
 import { Delivery, DeliverySchema, Entity } from "../models";
-import { ID_COLUMN, DeliveryRow, toRow, toSheetValues } from "./syncDeliveriesToSheetFunction";
+import {
+  ID_COLUMN,
+  DeliveryRow,
+  deliveriesSheetIdForYear,
+  toRow,
+  toSheetValues,
+} from "./syncDeliveriesToSheetFunction";
 
 /** Used to compare rows by delivery fields only, without loading entities. */
 const NO_ENTITIES = new Map<string, Entity>();
@@ -16,6 +24,10 @@ const NO_ENTITIES = new Map<string, Entity>();
  *
  * Only DONE to DONE updates count. The nightly finalize flips a whole day into
  * DONE, and those rows are written by syncDeliveriesToSheet in one batch.
+ *
+ * The row is looked up in the spreadsheet for the year of the delivery date,
+ * not the current year. An edit in January to a December delivery goes to the
+ * previous year's spreadsheet.
  *
  * Only updates existing rows, never appends. An append here could race the
  * nightly sync and duplicate a row. A delivery without a row is skipped.
@@ -49,8 +61,8 @@ export const updateDeliverySheetRow = onDocumentUpdated(
       return;
     }
 
-    const spreadsheetId = deliveriesSheetId.value();
-    if (!spreadsheetId) {
+    // Report is off
+    if (!deliveriesSheetIds.value().trim()) {
       return;
     }
 
@@ -63,6 +75,12 @@ export const updateDeliverySheetRow = onDocumentUpdated(
     }
 
     try {
+      const year = DateTime.fromJSDate(current.deliveryDate.toDate()).setZone(TIMEZONE).year;
+      const spreadsheetId = deliveriesSheetIdForYear(year, "updateDeliverySheetRow");
+      if (!spreadsheetId) {
+        return;
+      }
+
       const client = getSheetsClient();
       const tab = deliveriesSheetTab.value();
       const ids = await readColumn(client, spreadsheetId, tab, ID_COLUMN);
