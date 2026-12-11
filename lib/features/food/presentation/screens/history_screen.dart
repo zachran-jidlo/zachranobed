@@ -20,7 +20,7 @@ import 'package:zachranobed/common/presentation/widget/page/loading_page.dart';
 import 'package:zachranobed/features/food/domain/model/offered_food.dart';
 import 'package:zachranobed/features/food/domain/usecase/get_history_paginated_use_case.dart';
 import 'package:zachranobed/features/food/presentation/model/food_allergen.dart';
-import 'package:zachranobed/features/food/presentation/widget/food_allergens_bottom_sheet.dart';
+import 'package:zachranobed/features/food/presentation/widget/food_allergens_sheet.dart';
 import 'package:zachranobed/features/food/presentation/widget/meal_tile_factory.dart';
 
 /// A screen that displays the paginated history of offered food donations.
@@ -167,7 +167,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             icon: Icons.info_outline,
             onPressed: () {
               final allergens = FoodAllergen.all(context);
-              FoodAllergensBottomSheet.show(context, allergens, fullHeight: true);
+              FoodAllergensSheet.show(context, allergens, fullHeight: true);
             },
           ),
         ],
