@@ -27,7 +27,7 @@ import 'package:zachranobed/features/food/domain/usecase/get_meal_suggestions_us
 import 'package:zachranobed/features/food/domain/usecase/update_meal_suggestion_use_case.dart';
 import 'package:zachranobed/features/food/presentation/model/food_allergen.dart';
 import 'package:zachranobed/features/food/presentation/utils/form_validation_manager.dart';
-import 'package:zachranobed/features/food/presentation/widget/food_allergens_bottom_sheet.dart';
+import 'package:zachranobed/features/food/presentation/widget/food_allergens_sheet.dart';
 import 'package:zachranobed/features/food/presentation/widget/food_allergens_chips.dart';
 import 'package:zachranobed/features/food/presentation/widget/meal_name_autocomplete_field.dart';
 
@@ -208,7 +208,7 @@ class _MealSuggestionFormScreenState extends State<MealSuggestionFormScreen> {
           icon: Icons.info_outline_rounded,
           onPressed: () {
             final allergens = FoodAllergen.all(context);
-            FoodAllergensBottomSheet.show(context, allergens, fullHeight: true);
+            FoodAllergensSheet.show(context, allergens, fullHeight: true);
           },
         ),
       ),

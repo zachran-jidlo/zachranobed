@@ -5,7 +5,7 @@ import 'package:zachranobed/common/presentation/widget/chip/ui_chip.dart';
 import 'package:zachranobed/common/presentation/widget/form/form_field_error.dart';
 import 'package:zachranobed/common/presentation/widget/overlay/ui_tooltip.dart';
 import 'package:zachranobed/features/food/presentation/model/food_allergen.dart';
-import 'package:zachranobed/features/food/presentation/widget/food_allergen_sub_selection_bottom_sheet.dart';
+import 'package:zachranobed/features/food/presentation/widget/food_allergen_sub_selection_sheet.dart';
 
 /// A widget that displays a set of chips representing food allergens.
 ///
@@ -109,7 +109,7 @@ class FoodAllergensChips extends StatelessWidget {
     FoodAllergen allergen,
   ) async {
     if (allergen.subItems.isNotEmpty) {
-      final result = await FoodAllergenSubSelectionBottomSheet.show(
+      final result = await FoodAllergenSubSelectionSheet.show(
         context,
         allergen: allergen,
         currentSelection: state.value!,

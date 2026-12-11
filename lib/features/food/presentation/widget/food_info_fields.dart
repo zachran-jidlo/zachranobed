@@ -16,7 +16,7 @@ import 'package:zachranobed/features/food/presentation/model/food_allergen.dart'
 import 'package:zachranobed/features/food/presentation/model/food_form_field_type.dart';
 import 'package:zachranobed/features/food/presentation/utils/form_validation_manager.dart';
 import 'package:zachranobed/features/food/presentation/widget/food_allergen_sub_items_label.dart';
-import 'package:zachranobed/features/food/presentation/widget/food_allergens_bottom_sheet.dart';
+import 'package:zachranobed/features/food/presentation/widget/food_allergens_sheet.dart';
 import 'package:zachranobed/features/food/presentation/widget/food_allergens_chips.dart';
 import 'package:zachranobed/features/food/presentation/widget/food_date_time_chips.dart';
 import 'package:zachranobed/features/food/presentation/widget/meal_name_autocomplete_field.dart';
@@ -118,7 +118,7 @@ class _FoodInfoFieldsState extends State<FoodInfoFields> {
           icon: Icons.info_outline_rounded,
           onPressed: () {
             final allergens = FoodAllergen.all(context);
-            FoodAllergensBottomSheet.show(context, allergens, fullHeight: true);
+            FoodAllergensSheet.show(context, allergens, fullHeight: true);
           },
         ),
       ),

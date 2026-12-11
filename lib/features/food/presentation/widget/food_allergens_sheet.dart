@@ -1,23 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:zachranobed/common/presentation/utils/build_context_extensions.dart';
 import 'package:zachranobed/common/presentation/widget/card/ui_list_transparent_tile.dart';
+import 'package:zachranobed/common/presentation/widget/layout/adaptive_content.dart';
+import 'package:zachranobed/common/presentation/widget/overlay/ui_side_sheet.dart';
 import 'package:zachranobed/features/food/presentation/model/food_allergen.dart';
 
-/// A utility class for displaying a bottom sheet with a list of food allergens.
-class FoodAllergensBottomSheet {
+/// A utility class for displaying the list of food allergens.
+///
+/// In the web layout the list opens in a side sheet. Otherwise it opens
+/// in a bottom sheet.
+class FoodAllergensSheet {
   /// Private constructor to prevent instantiation.
-  FoodAllergensBottomSheet._();
+  FoodAllergensSheet._();
 
-  /// Shows a bottom sheet containing a list of food allergens.
+  /// Shows a scrollable list of food allergens.
   ///
-  /// The bottom sheet is scrollable and displays the allergens with their
-  /// corresponding numbers. Allergens with sub-categories show their
-  /// sub-items with a dash icon.
+  /// The list displays the allergens with their corresponding numbers.
+  /// Allergens with sub-categories show their sub-items with a dash icon.
+  /// [fullHeight] applies only to the bottom sheet.
   static void show(
     BuildContext context,
     List<FoodAllergen> allergens, {
     bool fullHeight = false,
   }) {
+    if (AdaptiveContent.isWebLayout(context)) {
+      UiSideSheet.show<void>(
+        context,
+        title: context.l10n.allergensList,
+        builder: (context) => SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: _buildItems(context, allergens),
+          ),
+        ),
+      );
+      return;
+    }
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,

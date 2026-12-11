@@ -9,6 +9,7 @@ This is a changelog for **ZachranObed** application.
 ### Changed
 - **ZOB-442** Write the deliveries report to a separate spreadsheet for each year.
 - **ZOB-455** Add returned box counts to notifications and keep 14 days of history.
+- **ZOB-334** Show allergen lists in a side panel on the web.
 
 ### Fixed
 - **ZOB-456** Let canteens confirm a box return on the day the charity sends it, and stop losing boxes sent after a return is confirmed.

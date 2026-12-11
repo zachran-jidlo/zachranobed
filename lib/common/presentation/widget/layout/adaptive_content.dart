@@ -53,10 +53,17 @@ class AdaptiveContent extends StatelessWidget {
     required this.mobile,
   });
 
+  /// Returns true if the web layout should be used for the current screen size.
+  ///
+  /// Use it outside of the widget tree of [AdaptiveContent], for example
+  /// when choosing how to show a modal.
+  static bool isWebLayout(BuildContext context) {
+    return RunningPlatform.isWeb() && MediaQuery.sizeOf(context).width > LayoutStyle.webBreakpoint;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final isWebLayout = RunningPlatform.isWeb() && width > LayoutStyle.webBreakpoint;
+    final isWebLayout = AdaptiveContent.isWebLayout(context);
 
     final layoutConfig = AdaptiveLayoutConfig(
       layoutType: isWebLayout ? AdaptiveLayoutType.web : AdaptiveLayoutType.mobile,
