@@ -14,9 +14,10 @@ import { boxDeliveryCreated } from "./functions/boxDeliveryCreatedFunction";
 import { getPairedEntities } from "./functions/getPairedEntitiesFunction";
 import { confirmationReminderHandler } from "./functions/notifications/confirmationReminderFunction";
 import { boxTransfer } from "./functions/boxTransferFunction";
+import { updateDeliverySheetRow } from "./functions/updateDeliverySheetRowFunction";
 import {
   finalizeDeliveriesFunction,
-  finalizeDeliveries,
+  finalizeDeliveriesAndSync,
 } from "./functions/finalizeDeliveriesFunction";
 import {
   createReportFunction,
@@ -106,7 +107,7 @@ if (currentProjectId === ENVIRONMENTS.DEV) {
         date = parsed.startOf("day").toJSDate();
       }
 
-      await finalizeDeliveries(date);
+      await finalizeDeliveriesAndSync(date);
       res.json({
         status: "success",
         message: `finalizeDeliveries executed successfully${dateStr ? ` for date ${dateStr}` : ""}`,
@@ -239,6 +240,7 @@ exports.reportMailSweepHandler = reportMailSweepHandler;
 exports.boxDeliveryCreated = boxDeliveryCreated;
 exports.orderDeliveryService = orderDeliveryService;
 exports.boxTransfer = boxTransfer;
+exports.updateDeliverySheetRow = updateDeliverySheetRow;
 
 // Change history in entityPairs/{pairId}/history. The field names must match
 // the stored ones (EntityPairDto), a rename silently stops the tracking.

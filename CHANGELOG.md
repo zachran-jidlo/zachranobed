@@ -4,6 +4,7 @@ This is a changelog for **ZachranObed** application.
 
 ## [2.4.0]
 ### Changed
+- **ZOB-442** Write the deliveries report to a separate spreadsheet for each year.
 - **ZOB-455** Add returned box counts to notifications and keep 14 days of history.
 
 ### Fixed
