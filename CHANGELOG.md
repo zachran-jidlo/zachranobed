@@ -3,6 +3,9 @@
 This is a changelog for **ZachranObed** application.
 
 ## [2.4.0]
+### Changed
+- **ZOB-442** Write the deliveries report to a separate spreadsheet for each year.
+
 ### Fixed
 - **ZOB-456** Let canteens confirm a box return on the day the charity sends it.
 

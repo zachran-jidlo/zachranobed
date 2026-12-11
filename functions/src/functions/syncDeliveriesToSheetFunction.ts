@@ -9,7 +9,7 @@ import {
 } from "../services/sheetsService";
 import { getDeliveriesByDateAndStates } from "../services/deliveryService";
 import { clearEntityCache, getEntities } from "../services/entityService";
-import { deliveriesSheetId, deliveriesSheetTab } from "../config/firebase";
+import { deliveriesSheetIds, deliveriesSheetTab } from "../config/firebase";
 import { TIMEZONE } from "../config/constants";
 import { Delivery, Entity } from "../models";
 
@@ -31,7 +31,7 @@ export interface SyncDeliveriesStats {
 
 /**
  * Mirror one day of completed deliveries into the report sheet, one row per
- * delivery.
+ * delivery. Each year has its own spreadsheet, picked by the synced date.
  *
  * Append-only and keyed on the delivery id, so re-running a date adds nothing.
  * Later edits to a delivery reach its row through updateDeliverySheetRow.
@@ -53,11 +53,9 @@ export async function syncDeliveriesToSheet(
     skipped: 0,
   };
 
-  const spreadsheetId = deliveriesSheetId.value();
+  const year = DateTime.fromJSDate(date).setZone(TIMEZONE).year;
+  const spreadsheetId = deliveriesSheetIdForYear(year, "syncDeliveriesToSheet");
   if (!spreadsheetId) {
-    logger.warn(
-      "syncDeliveriesToSheet: DELIVERIES_SHEET_ID is not set — skipped",
-    );
     return empty;
   }
   const tab = deliveriesSheetTab.value();
@@ -112,6 +110,59 @@ export async function syncDeliveriesToSheet(
   } finally {
     clearEntityCache();
   }
+}
+
+/**
+ * Find the spreadsheet for a year in DELIVERIES_SHEET_IDS.
+ *
+ * An empty param means the report is off, for example on dev. A year that is
+ * missing from a non-empty param is logged as an error, so a forgotten new
+ * year shows up in the logs on its first day.
+ *
+ * @param {number} year - Year of the delivery date, in the app timezone.
+ * @param {string} caller - Name used in log messages.
+ * @return {string | undefined} Spreadsheet id, or undefined to skip the write.
+ */
+export function deliveriesSheetIdForYear(
+  year: number,
+  caller: string,
+): string | undefined {
+  const raw = deliveriesSheetIds.value();
+  if (!raw.trim()) {
+    logger.warn(`${caller}: DELIVERIES_SHEET_IDS is not set, skipped`);
+    return undefined;
+  }
+
+  const spreadsheetId = parseSheetIds(raw).get(year);
+  if (!spreadsheetId) {
+    logger.error(`${caller}: DELIVERIES_SHEET_IDS has no spreadsheet for ${year}, skipped`);
+  }
+  return spreadsheetId;
+}
+
+/**
+ * Parse "2026:<id>,2027:<id>" into a map from year to spreadsheet id.
+ *
+ * Throws on a malformed entry or a repeated year. A typo in the config should
+ * fail loudly, not send rows to the wrong place.
+ *
+ * @param {string} raw - Param value.
+ * @return {Map<number, string>} Spreadsheet id by year.
+ */
+export function parseSheetIds(raw: string): Map<number, string> {
+  const ids = new Map<number, string>();
+  for (const entry of raw.split(",")) {
+    const match = /^\s*(\d{4})\s*:\s*([\w-]+)\s*$/.exec(entry);
+    if (!match) {
+      throw new Error(`DELIVERIES_SHEET_IDS: invalid entry "${entry.trim()}"`);
+    }
+    const year = Number(match[1]);
+    if (ids.has(year)) {
+      throw new Error(`DELIVERIES_SHEET_IDS: year ${year} is listed twice`);
+    }
+    ids.set(year, match[2]);
+  }
+  return ids;
 }
 
 /** One sheet row, before it is flattened into cells. */
