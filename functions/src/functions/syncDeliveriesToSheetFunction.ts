@@ -174,6 +174,7 @@ export interface DeliveryRow {
   donorName: string;
   donorOrganization: string;
   donorCity: string;
+  donorRegion: string;
   recipientName: string;
   carrierId: string;
   portions: number;
@@ -206,6 +207,7 @@ export function toRow(
     donorName: donor?.establishmentName ?? "",
     donorOrganization: donor?.organization ?? "",
     donorCity: donor?.city ?? "",
+    donorRegion: donor?.region ?? "",
     recipientName: recipient?.establishmentName ?? "",
     carrierId: delivery.carrierId ?? "",
     portions: sumCounts(meals, (meal) => meal.count),
@@ -223,6 +225,7 @@ export function toSheetValues(row: DeliveryRow): SheetValue[] {
     safeSheetText(row.donorName),
     safeSheetText(row.donorOrganization),
     safeSheetText(row.donorCity),
+    safeSheetText(row.donorRegion),
     safeSheetText(row.recipientName),
     row.carrierId,
     row.portions,

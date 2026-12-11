@@ -30,6 +30,8 @@ export const EntitySchema = z.object({
   houseNumber: z.string(),
   /** Postal code */
   postalCode: z.number(),
+  /** Region (kraj), the full name as picked in Rowy */
+  region: z.string().optional(),
   /** Optional note for delivery driver */
   noteForDriver: z.string().optional(),
   /** Optional monthly-report recipient settings (opt-in) */
