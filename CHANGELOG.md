@@ -8,7 +8,7 @@ This is a changelog for **ZachranObed** application.
 - **ZOB-455** Add returned box counts to notifications and keep 14 days of history.
 
 ### Fixed
-- **ZOB-456** Let canteens confirm a box return on the day the charity sends it.
+- **ZOB-456** Let canteens confirm a box return on the day the charity sends it, and stop losing boxes sent after a return is confirmed.
 
 ## [2.3.0]
 ### Added
