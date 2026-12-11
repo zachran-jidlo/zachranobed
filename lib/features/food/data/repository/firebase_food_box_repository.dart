@@ -136,39 +136,31 @@ class FirebaseFoodBoxRepository implements FoodBoxRepository {
     final donorId = user.activePair.donorId;
     final recipientId = user.activePair.recipientId;
 
-    // Prepare delivery ID and check if any exists in Firebase
-    final id = '$recipientId-$donorId-${DateTimeUtils.getCurrentDayMark()}';
-    final delivery = await _deliveryService.getDeliveryById(id);
-
-    // Create a mutable copy to accumulate existing boxes if delivery exists
-    final totalQuantity = Map<String, int>.from(boxesQuantity)..addCounts(delivery?.foodBoxes ?? []);
-
-    final foodBoxes = totalQuantity.entries.map((e) {
+    final foodBoxes = boxesQuantity.entries.map((e) {
       return FoodBoxDeliveryDto(
         foodBoxId: e.key,
         count: e.value,
       );
-    });
+    }).toList();
 
-    // Create a new delivery if it is not yet created in Firebase, otherwise
-    // just update the existing delivery
-    if (delivery == null) {
-      final newDelivery = DeliveryDto(
+    return _deliveryService.saveBoxDelivery(
+      donorId: donorId,
+      recipientId: recipientId,
+      baseId: '$recipientId-$donorId-${DateTimeUtils.getCurrentDayMark()}',
+      foodBoxes: foodBoxes,
+      createDelivery: (id) => DeliveryDto(
         id: id,
         donorId: donorId,
         recipientId: recipientId,
         deliveryDate: DateTime.now(),
-        foodBoxes: foodBoxes.toList(),
+        foodBoxes: foodBoxes,
         meals: [],
         state: DeliveryStateDto.accepted,
         type: DeliveryTypeDto.boxDelivery,
         confirmationTime: user.activePair.confirmationTime.inMinutes,
         foodBoxesTransferred: false,
-      );
-      return _deliveryService.createDelivery(newDelivery);
-    } else {
-      return _deliveryService.updateDeliveryFoodboxes(id, foodBoxes.toList());
-    }
+      ),
+    );
   }
 
   @override

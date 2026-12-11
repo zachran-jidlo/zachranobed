@@ -4,6 +4,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { DeliverySchema } from "../models";
 import { getEntityPairs, getEntities, clearEntityCache } from "../services/entityService";
 import {
+  getUniqueDeliveryIdentifier,
   initializeBoxDelivery,
   updateDeliveryState,
   updateDeliveryWithOrderCreationTime,
@@ -94,9 +95,12 @@ export const boxDeliveryCreated = onDocumentCreated(
       }
 
       // Mirror the identifier format from checkOrdersFunction.processBoxDelivery
-      const deliveryIdentifier = `${recipient.establishmentId}-${donor.establishmentId}-${formatCzechDate(deliveryDate)}`
+      const baseIdentifier = `${recipient.establishmentId}-${donor.establishmentId}-${formatCzechDate(deliveryDate)}`
         .toLowerCase()
         .replace(/ /g, "");
+      // Returns sent on different days can share the pickup day, so the
+      // identifier gets a suffix when another delivery already uses it.
+      const deliveryIdentifier = await getUniqueDeliveryIdentifier(baseIdentifier, snap.id);
 
       // Persist all server-calculated fields to the delivery document
       await initializeBoxDelivery(
@@ -121,7 +125,7 @@ export const boxDeliveryCreated = onDocumentCreated(
           await updateDeliveryState(docRef, "ACCEPTED");
           logger.info(`boxDeliveryCreated: DODO order created, transitioned ${snap.id} → ACCEPTED`);
         } else {
-          logger.error(`boxDeliveryCreated: DODO order creation failed for ${snap.id}, staying PREPARED`);
+          logger.error(`boxDeliveryCreated: DODO order creation failed for ${snap.id}, staying ACCEPTED without an order`);
           return;
         }
       } else {

@@ -78,14 +78,89 @@ class DeliveryService {
     required String donorId,
     required String recipientId,
   }) {
-    final snapshots = _collection
+    final snapshots = _boxDeliveriesDueFromToday(
+      donorId: donorId,
+      recipientId: recipientId,
+    ).snapshots();
+
+    return snapshots.map((snapshot) => snapshot.docs.map((doc) => doc.data()));
+  }
+
+  /// Adds [foodBoxes] to an open box return of the [donorId] & [recipientId]
+  /// pair, or creates a new box return when there is none.
+  ///
+  /// A box return is open while it is accepted, so before the boxes are picked
+  /// up or delivered. Adding boxes to a later state would put them on a trip
+  /// they are not part of, and a finished return never moves them. When
+  /// several returns are open, the one due first is used.
+  ///
+  /// A new return gets the first free id from [baseId], [baseId]-2, [baseId]-3
+  /// and so on, and is built by [createDelivery].
+  ///
+  /// Firestore transactions on the client cannot run queries. So the open
+  /// return is looked up first, and the transaction reads it again to make
+  /// sure it is still open before adding to it.
+  ///
+  /// Returns `true` if the boxes were saved.
+  Future<bool> saveBoxDelivery({
+    required String donorId,
+    required String recipientId,
+    required String baseId,
+    required List<FoodBoxDeliveryDto> foodBoxes,
+    required DeliveryDto Function(String id) createDelivery,
+  }) async {
+    try {
+      final snapshot = await _boxDeliveriesDueFromToday(
+        donorId: donorId,
+        recipientId: recipientId,
+      ).get(const GetOptions(source: Source.server));
+      final openReturn = snapshot.docs
+          .where((doc) => doc.data().state == DeliveryStateDto.accepted)
+          .sortedBy((doc) => doc.data().deliveryDate)
+          .firstOrNull;
+
+      return await FirebaseFirestore.instance.runTransaction((transaction) async {
+        if (openReturn != null) {
+          final current = await transaction.get(openReturn.reference);
+          final delivery = current.data();
+          if (delivery != null && delivery.state == DeliveryStateDto.accepted) {
+            final total = delivery.foodBoxes.toCountMap()..addCounts(foodBoxes);
+            transaction.update(current.reference, {
+              'foodBoxes': total.entries
+                  .map((e) => FoodBoxDeliveryDto(foodBoxId: e.key, count: e.value).toJson())
+                  .toList(),
+            });
+            return true;
+          }
+        }
+
+        for (var attempt = 1; ; attempt++) {
+          final id = attempt == 1 ? baseId : '$baseId-$attempt';
+          final reference = _collection.doc(id);
+          final existing = await transaction.get(reference);
+          if (!existing.exists) {
+            transaction.set(reference, createDelivery(id));
+            return true;
+          }
+        }
+      });
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Box returns of the [donorId] & [recipientId] pair that are due today or
+  /// later. The delivery date of an open box return is always in this range,
+  /// because it is the day of the pickup.
+  Query<DeliveryDto> _boxDeliveriesDueFromToday({
+    required String donorId,
+    required String recipientId,
+  }) {
+    return _collection
         .where('donorId', isEqualTo: donorId)
         .where('recipientId', isEqualTo: recipientId)
         .where('type', isEqualTo: DeliveryTypeDto.boxDelivery.toJson())
-        .where('deliveryDate', isGreaterThanOrEqualTo: DateTimeUtils.lastMidnight())
-        .snapshots();
-
-    return snapshots.map((snapshot) => snapshot.docs.map((doc) => doc.data()));
+        .where('deliveryDate', isGreaterThanOrEqualTo: DateTimeUtils.lastMidnight());
   }
 
   /// Observes today's deliveries of the given [type] for the [donorId] &
@@ -264,18 +339,6 @@ class DeliveryService {
     return _collection //
         .doc(dto.id)
         .set(dto)
-        .toSuccess();
-  }
-
-  /// Updates foodboxes in a delivery with a given [id].
-  /// Returns a future with true when operation succeeds and false otherwise.
-  Future<bool> updateDeliveryFoodboxes(
-    String id,
-    List<FoodBoxDeliveryDto> foodBoxes,
-  ) {
-    return _collection //
-        .doc(id)
-        .update({'foodBoxes': foodBoxes.map((e) => e.toJson())})
         .toSuccess();
   }
 
